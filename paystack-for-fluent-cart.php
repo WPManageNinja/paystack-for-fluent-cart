@@ -88,7 +88,7 @@ add_action('plugins_loaded', function() {
      * Plugin Updater
      */
     new \PaystackFluentCart\PluginManager\Updater(
-        'https://fluentcart.com/',
+        'https://api.fluentcart.com/addons',
         PAYSTACK_FCT_PLUGIN_FILE,
         array(
             'version'           => PAYSTACK_FCT_VERSION,
