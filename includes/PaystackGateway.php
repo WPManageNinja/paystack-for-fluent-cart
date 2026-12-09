@@ -258,7 +258,7 @@ class PaystackGateway extends AbstractPaymentGateway
 
         return [
             'title'       => __('Webhook URL', 'paystack-for-fluent-cart'),
-            'webhook_url' => esc_url($webhook_url),
+            'webhook_url' => esc_url_raw($webhook_url),
             'description' => __('You should configure your webhook URL in Paystack Dashboard.', 'paystack-for-fluent-cart'),
             'steps'       => [
                 'title' => __('How to configure?', 'paystack-for-fluent-cart'),
