@@ -4,6 +4,7 @@ namespace PaystackFluentCart\Onetime;
 
 use FluentCart\App\Services\Payments\PaymentInstance;
 use PaystackFluentCart\API\PaystackAPI;
+use PaystackFluentCart\PaystackHelper;
 use FluentCart\Framework\Support\Arr;
 
 class PaystackProcessor
@@ -37,6 +38,8 @@ class PaystackProcessor
             'order'       => $order,
             'transaction' => $transaction
         ]);
+
+        PaystackHelper::savePaymentReference($transaction, Arr::get($paymentData, 'reference'));
 
         // Initialize Paystack transaction
         $paystackTransaction = PaystackAPI::createPaystackObject('transaction/initialize', $paymentData);

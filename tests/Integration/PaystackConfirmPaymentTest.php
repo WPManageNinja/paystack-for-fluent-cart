@@ -8,6 +8,7 @@ use FluentCart\App\Models\OrderTransaction;
 use lucatume\WPBrowser\TestCase\WPTestCase;
 use PaystackFluentCart\API\PaystackAPI;
 use PaystackFluentCart\Confirmations\PaystackConfirmations;
+use PaystackFluentCart\PaystackHelper;
 use Tests\Support\Factory\CustomerFactory;
 use Tests\Support\Factory\OrderFactory;
 
@@ -125,6 +126,25 @@ class PaystackConfirmPaymentTest extends WPTestCase
 
         $this->assertSame('failed', $response['status']);
         $this->assertSame([], $this->requests);
+    }
+
+    public function test_confirmation_keeps_a_reference_saved_after_the_row_was_loaded(): void
+    {
+        $transaction = $this->createPendingTransaction(10000);
+        PaystackHelper::savePaymentReference($transaction, 'first_ref');
+        $loadedEarlier = $transaction->fresh();
+        PaystackHelper::savePaymentReference($transaction, 'second_ref');
+
+        (new PaystackConfirmations())->confirmPaymentSuccessByCharge($loadedEarlier, [
+            'vendor_charge_id' => '5123456789',
+            'charge'           => $this->remoteCharge($transaction, 'success', 10000, 'NGN'),
+            'billing_info'     => ['last4' => '4081'],
+        ]);
+
+        $fresh = $transaction->fresh();
+        $this->assertSame(Status::TRANSACTION_SUCCEEDED, $fresh->status);
+        $this->assertSame(['first_ref', 'second_ref'], $fresh->meta['paystack_references']);
+        $this->assertSame('4081', $fresh->meta['last4']);
     }
 
     private function confirm(string $trxId): array
