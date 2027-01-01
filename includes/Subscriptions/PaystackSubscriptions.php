@@ -65,6 +65,8 @@ class PaystackSubscriptions extends AbstractSubscriptionModule
             'subscription' => $subscription
         ]);
 
+        PaystackHelper::savePaymentReference($transaction, Arr::get($firstPayment, 'reference'));
+
         // Initialize Paystack transaction
         $paystackTransaction = PaystackAPI::createPaystackObject('transaction/initialize', $firstPayment);
 

@@ -75,6 +75,28 @@ class PaystackHelper
         return null;
     }
 
+    /**
+     * Keep the reference of every payment attempt. Each retry sends a new one, and an older attempt may
+     * still be paid. An empty value marks an attempt whose reference Paystack generated.
+     */
+    public static function savePaymentReference(OrderTransaction $transaction, $reference)
+    {
+        // A webhook may have updated this row since it was loaded, so append to the locked, current meta.
+        OrderTransaction::query()->getConnection()->transaction(function () use ($transaction, $reference) {
+            $current = OrderTransaction::query()->where('id', $transaction->id)->lockForUpdate()->first();
+            if (!$current) {
+                return;
+            }
+
+            $meta = (array) $current->meta;
+            $references = (array) Arr::get($meta, 'paystack_references', []);
+            $references[] = (string) $reference;
+            $meta['paystack_references'] = array_values(array_unique($references));
+
+            $current->update(['meta' => $meta]);
+        });
+    }
+
     public static function getOrderFromEmailToken($emailToken)
     {
         $subscriptionId = SubscriptionMeta::query()
